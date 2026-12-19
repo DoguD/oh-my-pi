@@ -389,4 +389,72 @@ describe("imageGenTool catalog routing", () => {
 		},
 		10_000,
 	);
+
+	it("generates and edits through fal-images Queue API and falls back on fal HTTP errors", async () => {
+		const fal = catalogModel("fal", "google/nano-banana-3", "fal-images");
+		const fallback = catalogModel("openrouter", "fallback-image", "openrouter-images");
+		const statusUrl = "https://fal.example/v1/google/nano-banana-3/requests/t1/status";
+		const responseUrl = "https://fal.example/v1/google/nano-banana-3/requests/t1";
+		const calls: Array<{ url: string; method: string; auth: string | null; body?: Record<string, unknown> }> = [];
+
+		const ctx = createContext({
+			models: [fal, fallback],
+			settings: imageRole(fal, fallback),
+			fetch: async (input, init) => {
+				const url = String(input);
+				const method = init?.method ?? "GET";
+				const auth = new Headers(init?.headers).get("authorization");
+				const body =
+					typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : undefined;
+				calls.push({ url, method, auth, body });
+
+				if (url === "https://fal.example/v1/google/nano-banana-3") {
+					return Response.json({ status_url: statusUrl, response_url: responseUrl });
+				}
+				if (url === statusUrl) return Response.json({ status: "COMPLETED" });
+				if (url === responseUrl) {
+					return Response.json({
+						images: [{ url: `data:image/png;base64,${PNG_DATA}`, width: 1024, height: 1024 }],
+					});
+				}
+				if (url === "https://fal.example/v1/google/nano-banana-3/edit") {
+					return Response.json({
+						images: [{ url: `data:image/png;base64,${PNG_DATA}`, width: 1024, height: 1024 }],
+					});
+				}
+				return new Response("not found", { status: 404 });
+			},
+		});
+
+		const generated = await generate(ctx);
+		expect(generated.details?.provider).toBe("fal");
+		expect(generated.details?.model).toBe("google/nano-banana-3");
+		expect(generated.details?.imageCount).toBe(1);
+		expect(generated.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("1024x1024") });
+		expect(calls[0]?.auth).toBe("Key key-fal");
+
+		calls.length = 0;
+		const edited = await generate(ctx, { input });
+		expect(edited.details?.provider).toBe("fal");
+		expect(calls[0]).toMatchObject({
+			url: "https://fal.example/v1/google/nano-banana-3/edit",
+			auth: "Key key-fal",
+			body: { image_urls: [`data:image/png;base64,${PNG_DATA}`] },
+		});
+
+		const fallbackCtx = createContext({
+			models: [fal, fallback],
+			settings: imageRole(fal, fallback),
+			fetch: async input => {
+				const url = String(input);
+				if (url.startsWith("https://fal.example/")) {
+					return Response.json({ detail: "Runner overloaded" }, { status: 503 });
+				}
+				return imageResponse();
+			},
+		});
+		const recovered = await generate(fallbackCtx);
+		expect(recovered.details?.provider).toBe("openrouter");
+		expect(recovered.details?.model).toBe("fallback-image");
+	});
 });

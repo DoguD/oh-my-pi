@@ -1,0 +1,156 @@
+// Catalog entry for "fal" (fal.ai image-generation models via the Queue API).
+
+provider "fal" {
+	default-model "google/nano-banana-3"
+	env "FAL_KEY"
+	base-url "https://queue.fal.run" {
+		env "FAL_BASE_URL"
+	}
+	allow-unauthenticated #true
+	automatic-default #false
+	skip-cross-provider-reference-fills #true
+	discovery label="fal" allow-unauthenticated=#true
+	kind-apis {
+		image "fal-images"
+	}
+
+	seed api="fal-images" base-url="https://queue.fal.run" bundle="always" {
+		model "google/nano-banana-3" name="Nano Banana 3" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "google/nano-banana-3/edit" name="Nano Banana 3 Edit" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "blackforestlabs/flux-3.1/text-to-image" name="FLUX 3.1 Image" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "blackforestlabs/flux-3.1/edit-image" name="FLUX 3.1 Image Edit" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux-2-pro" name="FLUX.2 Pro" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux-2-pro/edit" name="FLUX.2 Pro Edit" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux/schnell" name="FLUX.1 Schnell" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux/dev" name="FLUX.1 Dev" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux-pro/v1.1" name="FLUX 1.1 Pro" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/flux-pro/kontext" name="FLUX.1 Kontext Pro" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "bytedance/seedream/v5.5/text-to-image" name="Seedream 5.5" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "bytedance/seedream/v5.5/edit" name="Seedream 5.5 Edit" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/ideogram/v3" name="Ideogram V3" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "ideogram/v4.6" name="Ideogram 4.6" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "fal-ai/recraft/v3/text-to-image" name="Recraft V3" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "alibaba/qwen-image-3/text-to-image" name="Qwen Image 3" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "xai/grok-imagine-image/v2.0/text-to-image" name="Grok Imagine Image 2.0" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "meta/muse-image-2" name="Muse Image 2" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+		model "meta/muse-image-2/edit" name="Muse Image 2 Edit" {
+			reasoning #false
+			input "text" "image"
+			cost input=0 output=0 cache-read=0 cache-write=0
+			limits
+			supports-tools #false
+		}
+	}
+
+	models "*" {
+		kind "image"
+	}
+}

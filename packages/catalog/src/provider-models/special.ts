@@ -4,6 +4,7 @@ import { apiRouteFor } from "../compat/behavior";
 import { providerEntry, seedModels } from "../compat/providers";
 import { type CodexModelDiscoveryResult, fetchCodexModels } from "../discovery/codex";
 import type { DevinModelDiscoveryOptions } from "../discovery/devin";
+import { FAL_QUEUE_BASE_URL, fetchFalModels } from "../discovery/fal";
 import { fetchKiroModels } from "../discovery/kiro";
 import { fetchPiNativeModels, type PiNativeModelDiscoveryOptions } from "../discovery/pi-native";
 import { fetchSubqModels } from "../discovery/subq";
@@ -550,5 +551,46 @@ export function kiroModelManagerOptions(config: KiroModelManagerConfig = {}): Mo
 			: apiKey
 				? { fetchDynamicModels: async () => discover(apiKey) }
 				: undefined),
+	};
+}
+
+// ---------------------------------------------------------------------------
+// fal
+// ---------------------------------------------------------------------------
+
+/** Credentials and endpoint overrides for the fal image-generation catalog manager. */
+export interface FalModelManagerConfig {
+	apiKey?: string;
+	baseUrl?: string;
+	apiBaseUrl?: string;
+	fetch?: FetchImpl;
+}
+
+/**
+ * Discover active fal image models while keeping the curated offline seed rows
+ * available even if a model drops off the top discovery pages.
+ */
+export function falModelManagerOptions(config: FalModelManagerConfig = {}): ModelManagerOptions<"fal-images"> {
+	const envBaseUrl = Bun.env.FAL_BASE_URL?.trim();
+	const baseUrl = (config.baseUrl ?? (envBaseUrl || FAL_QUEUE_BASE_URL)).replace(/\/+$/, "");
+	const staticModels = seedModels<"fal-images">("fal").map(model => ({ ...model, baseUrl }));
+	return {
+		providerId: "fal",
+		cacheProviderId: resolveModelCacheProviderId("fal", {
+			baseUrl: baseUrl === FAL_QUEUE_BASE_URL ? undefined : baseUrl,
+		}),
+		staticModels,
+		fetchDynamicModels: async signal => {
+			const discovered = await fetchFalModels({
+				apiKey: config.apiKey,
+				baseUrl,
+				apiBaseUrl: config.apiBaseUrl,
+				fetch: config.fetch,
+				signal,
+			});
+			if (!discovered) return discovered;
+			const listed = new Set(discovered.map(model => model.id));
+			return [...discovered, ...staticModels.filter(model => !listed.has(model.id))];
+		},
 	};
 }

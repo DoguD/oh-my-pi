@@ -1,0 +1,9 @@
+auth "fal" {
+	name "fal"
+	env "FAL_KEY"
+	login "api-key" {
+		auth-url "https://fal.ai/dashboard/keys"
+		instructions "Create or copy an API key from the fal dashboard (API preset)."
+		prompt "Paste your fal API key" placeholder="key_id:key_secret"
+	}
+}

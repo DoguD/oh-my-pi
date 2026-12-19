@@ -202,4 +202,47 @@ describe("auth gateway images", () => {
 		);
 		expect(result.images).toEqual([{ data: bytes.toBase64(), mimeType: "image/webp" }]);
 	});
+
+	it("translates fal-images Queue API generations with Key auth and returns the OpenAI image wire response", async () => {
+		const model = imageModel("fal", "google/nano-banana-3", "fal-images");
+		const statusUrl = "https://fal.example/v1/google/nano-banana-3/requests/gw-1/status";
+		const responseUrl = "https://fal.example/v1/google/nano-banana-3/requests/gw-1";
+		const imageUrl = "https://v3.fal.media/files/gw-out.png";
+		const bytes = Buffer.from(IMAGE_DATA, "base64");
+
+		await using gw = await imageGateway(model, call => {
+			if (call.url === "https://fal.example/v1/google/nano-banana-3") {
+				return Response.json({ request_id: "gw-1", status_url: statusUrl, response_url: responseUrl });
+			}
+			if (call.url === statusUrl) return Response.json({ status: "COMPLETED" });
+			if (call.url === responseUrl) {
+				return Response.json({
+					images: [{ url: imageUrl, content_type: "image/png", width: 1024, height: 1024 }],
+					usage: { input_tokens: 9, output_image_tokens: 5, cost: 0.02 },
+				});
+			}
+			if (call.url === imageUrl) return new Response(bytes, { headers: { "content-type": "image/png" } });
+			return new Response("not found", { status: 404 });
+		});
+
+		const response = await gw.post("/v1/images/generations", {
+			model: "fal/google/nano-banana-3",
+			prompt: "paint a fal lighthouse",
+			response_format: "b64_json",
+		});
+		expect(response.status).toBe(200);
+		expect(gw.calls.slice(0, 3)).toMatchObject([
+			{
+				url: "https://fal.example/v1/google/nano-banana-3",
+				auth: "Key key-fal",
+				json: { prompt: "paint a fal lighthouse" },
+			},
+			{ url: statusUrl, auth: "Key key-fal" },
+			{ url: responseUrl, auth: "Key key-fal" },
+		]);
+		expect(await response.json()).toMatchObject({
+			data: [{ b64_json: IMAGE_DATA }],
+			usage: { prompt_tokens: 9, completion_tokens: 5, total_tokens: 14 },
+		});
+	});
 });

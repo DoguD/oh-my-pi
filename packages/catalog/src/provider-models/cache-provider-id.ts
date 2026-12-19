@@ -358,6 +358,12 @@ export function resolveModelCacheProviderId(providerId: string, options: ModelCa
 			// v4: rows cached before discovery dropped Fusion pairings and folded
 			// `-fast` lanes into `priorityLane` list 1000+ duplicate rows.
 			return "devin:models-v4";
+		case "fal": {
+			const baseUrl = options.baseUrl?.trim().replace(/\/+$/, "");
+			return baseUrl && baseUrl !== "https://queue.fal.run"
+				? `fal:models-v1:${Bun.hash(baseUrl).toString(36)}`
+				: "fal";
+		}
 		default:
 			return providerId;
 	}
