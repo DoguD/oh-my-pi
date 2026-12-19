@@ -60,6 +60,7 @@ export const RUNNER_APIS = [
 	"stencil-systemone",
 	"openai-images",
 	"openrouter-images",
+	"fal-images",
 	"xai-tts",
 	"openai-speech",
 	"xiaomi-tts",
@@ -83,6 +84,7 @@ export const RUNNER_API_KINDS: Record<Exclude<(typeof RUNNER_APIS)[number], "loc
 	"stencil-systemone": "judge",
 	"openai-images": "image",
 	"openrouter-images": "image",
+	"fal-images": "image",
 	"xai-tts": "tts",
 	"openai-speech": "tts",
 	"xiaomi-tts": "tts",
@@ -108,6 +110,7 @@ export type SpeechFormat = (typeof SPEECH_FORMATS)[number];
 export const IMAGE_GENERATION_APIS = [
 	"openai-images",
 	"openrouter-images",
+	"fal-images",
 	"google-generative-ai",
 	"openai-responses",
 	"openai-codex-responses",

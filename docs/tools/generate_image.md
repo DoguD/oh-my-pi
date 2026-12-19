@@ -27,7 +27,7 @@ The custom tool is registered only when `generate_image.enabled=true` (default `
 | `aspect_ratio` | `"1:1" \| "3:4" \| "4:3" \| "9:16" \| "16:9" \| "3:2" \| "2:3"` |       No | Requested output aspect ratio.                                                                                                                                                  |
 | `image_size`   | `"1024x1024" \| "1536x1024" \| "1024x1536"`                     |       No | Requested output size where the selected model transport supports it.                                                                                                           |
 | `input`        | `Array<{ path?: string; data?: string; mime_type?: string }>`   |       No | Input images by local path or inline base64 data.                                                                                                                               |
-| `model`        | `string`                                                        |       No | Image-model selector for this request, for example `openrouter/google/gemini-nano-banana-3` or `xai/grok-imagine-image`. When omitted, the configured `image` role chain is used. |
+| `model`        | `string`                                                        |       No | Image-model selector for this request, for example `openrouter/google/gemini-nano-banana-3`, `fal/google/nano-banana-3`, or `xai/grok-imagine-image`. When omitted, the configured `image` role chain is used. |
 
 ## Outputs
 
@@ -47,6 +47,7 @@ The custom tool is registered only when `generate_image.enabled=true` (default `
 5. The selected catalog model's `api` determines the transport:
    - `openai-images`: OpenAI-compatible `/images/generations` and `/images/edits` requests. OpenAI uses multipart uploads for edits; xAI and xAI OAuth use their own JSON format. Other providers receive JSON `images: [{ image_url: "data:…" }]`. A `404` from the edit endpoint retries the generation endpoint with the edit payload.
    - `openrouter-images`: OpenRouter's native `/images` endpoint, not chat completions. The catalog's request model id is sent directly, for example `google/gemini-nano-banana-3` for selector `openrouter/google/gemini-nano-banana-3`.
+   - `fal-images`: fal's Queue API (`https://queue.fal.run`) authenticated with `FAL_KEY` (`Authorization: Key <key>`). Submits a job, polls status until completion (cancelling on abort), fetches the result payload, and automatically routes text-to-image models to their edit sibling endpoint when reference images are supplied.
    - `google-generative-ai`: Gemini `:generateContent` with `responseModalities: ["IMAGE"]`.
    - `openai-responses`: OpenAI hosted Responses image generation.
    - `openai-codex-responses`: ChatGPT/Codex hosted Responses image generation through a connected subscription.

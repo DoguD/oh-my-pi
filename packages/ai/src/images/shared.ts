@@ -43,8 +43,26 @@ export async function modelHeaders(model: Model, signal?: AbortSignal): Promise<
 
 export function errorMessage(rawText: string): string {
 	try {
-		const parsed = JSON.parse(rawText) as { detail?: string; error?: { message?: string } };
-		return parsed.detail ?? parsed.error?.message ?? rawText;
+		const parsed = JSON.parse(rawText) as { detail?: unknown; error?: { message?: string } };
+		if (typeof parsed.detail === "string" && parsed.detail.length > 0) return parsed.detail;
+		if (Array.isArray(parsed.detail)) {
+			const parts = parsed.detail
+				.map(item => {
+					if (!isRecord(item)) return undefined;
+					const msg = typeof item.msg === "string" ? item.msg.trim() : "";
+					if (!msg) return undefined;
+					const loc = Array.isArray(item.loc)
+						? item.loc
+								.filter(part => typeof part === "string" || typeof part === "number")
+								.map(String)
+								.join(".")
+						: "";
+					return loc ? `${loc}: ${msg}` : msg;
+				})
+				.filter((part): part is string => Boolean(part));
+			if (parts.length > 0) return parts.join("; ");
+		}
+		return parsed.error?.message ?? rawText;
 	} catch {
 		return rawText;
 	}
@@ -130,7 +148,7 @@ export async function postMultipart(options: {
 	);
 }
 
-async function imageFromUrl(url: string, fetch: FetchImpl, signal?: AbortSignal): Promise<GeneratedImage> {
+export async function imageFromUrl(url: string, fetch: FetchImpl, signal?: AbortSignal): Promise<GeneratedImage> {
 	const response = await fetch(url, { signal });
 	if (!response.ok) {
 		const text = await response.text();

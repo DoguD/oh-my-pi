@@ -7,7 +7,9 @@ import { codedErrorResponse, gatewayResponseHeaders, json, mirrorRequestAbort, r
 import { abortedResponse, gatewayFailureResponse, logGatewayRequest, resolveRouteCredential } from "./gateway-request";
 
 function isGatewayImageApi(api: string): boolean {
-	return api === "openai-images" || api === "openrouter-images" || api === "google-generative-ai";
+	return (
+		api === "openai-images" || api === "openrouter-images" || api === "fal-images" || api === "google-generative-ai"
+	);
 }
 
 async function handleImages(

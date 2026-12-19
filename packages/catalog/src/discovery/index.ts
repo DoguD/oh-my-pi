@@ -1,4 +1,5 @@
 export * from "./codex";
+export * from "./fal";
 export * from "./gemini";
 export * from "./gitlab-duo-workflow";
 export * from "./kiro";

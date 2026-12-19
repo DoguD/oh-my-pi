@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { ValidationError } from "@oh-my-pi/pi-ai/error";
 import type { Api, FetchImpl } from "@oh-my-pi/pi-catalog/types";
+import { generateFalImage } from "../src/images/fal-images";
 import { generateGoogleImage } from "../src/images/google-generative-ai";
 import { generateOpenAIImage } from "../src/images/openai-images";
 import { generateHostedImage } from "../src/images/openai-hosted";
@@ -45,6 +46,7 @@ const geminiModel = imageModel(
 	"google-generative-ai",
 	"https://google.test/v1beta",
 );
+const falModel = imageModel("fal", "google/nano-banana-3", "fal-images", "https://fal.test");
 
 interface FetchCall {
 	url: string;
@@ -120,6 +122,16 @@ const clients: Array<{
 			expect(body.contents?.[0]?.parts?.[0]?.inlineData).toEqual(input);
 		},
 	},
+	{
+		name: "fal Queue JSON",
+		dataUrl: true,
+		route: "/google/nano-banana-3/edit",
+		generate: (request, options) => generateFalImage(falModel, request, options, { pollIntervalMs: 0 }),
+		assertPayload: (call, input) => {
+			const body = jsonBody(call) as { image_urls?: unknown[] };
+			expect(body.image_urls?.[0]).toBe(`${DATA_URL_PREFIX}${input.data}`);
+		},
+	},
 ];
 
 function createFetch(calls: FetchCall[]): FetchImpl {
@@ -134,6 +146,9 @@ function createFetch(calls: FetchCall[]): FetchImpl {
 		}
 		if (url.endsWith("/images/edits") || url.endsWith("/images")) {
 			return Response.json({ data: [] });
+		}
+		if (url.includes("/google/nano-banana-3/edit")) {
+			return Response.json({ images: [] });
 		}
 		return new Response("not found", { status: 404 });
 	};
